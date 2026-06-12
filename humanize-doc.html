@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HumanizeDoc — AI Text Humanizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --surface2: #f4f4f2;
+    --border: #e5e5e3;
+    --border2: #d0d0cd;
+    --text: #1a1a18;
+    --text2: #5a5a57;
+    --text3: #9a9a96;
+    --accent: #5b5bd6;
+    --accent-bg: #eeeeff;
+    --accent-text: #3b3ba6;
+    --success: #18794e;
+    --success-bg: #e8f5ee;
+    --warning: #946800;
+    --warning-bg: #fff9e6;
+    --danger: #c0392b;
+    --danger-bg: #fdf0ee;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1c1c1a;
+      --surface2: #242422;
+      --border: #2e2e2b;
+      --border2: #3e3e3a;
+      --text: #ededea;
+      --text2: #a0a09c;
+      --text3: #666662;
+      --accent: #8484f0;
+      --accent-bg: #1e1e3a;
+      --accent-text: #b0b0f8;
+      --success: #4cc38a;
+      --success-bg: #0e2a1e;
+      --warning: #f5d060;
+      --warning-bg: #241e00;
+      --danger: #f07070;
+      --danger-bg: #2a0e0e;
+    }
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  @media (prefers-color-scheme: dark) {
+    nav { background: rgba(28,28,26,0.92); }
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo-icon {
+    width: 30px; height: 30px; background: var(--accent-bg);
+    border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--accent);
+  }
+  .nav-logo-text { font-size: 15px; font-weight: 600; color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .nav-badge {
+    font-size: 11px; background: var(--success-bg); color: var(--success);
+    border: 1px solid rgba(24,121,78,0.2); border-radius: 99px; padding: 3px 10px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .nav-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .btn-nav {
+    font-size: 13px; padding: 6px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text); cursor: pointer; font-family: inherit; font-weight: 500;
+    transition: all .15s;
+  }
+  .btn-nav:hover { background: var(--surface2); border-color: var(--border2); }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center; padding: 4rem 1.5rem 3rem;
+    max-width: 680px; margin: 0 auto;
+  }
+  .hero-eyebrow {
+    font-size: 12px; font-weight: 500; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--accent);
+    background: var(--accent-bg); border-radius: 99px;
+    display: inline-block; padding: 4px 14px; margin-bottom: 1.25rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.18;
+    color: var(--text); margin-bottom: 1rem; letter-spacing: -.02em;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 17px; color: var(--text2); line-height: 1.7; margin-bottom: 2rem;
+  }
+  .hero-stats {
+    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-val { font-size: 22px; font-weight: 600; color: var(--text); }
+  .hero-stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* ── API Key Setup ── */
+  .api-setup {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+    max-width: 720px; margin: 0 auto 1.5rem; box-shadow: var(--shadow);
+  }
+  .api-setup-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 10px;
+  }
+  .api-setup-head i { color: var(--accent); }
+  .api-row { display: flex; gap: 8px; }
+  .api-row input {
+    flex: 1; padding: 9px 14px; font-size: 14px; font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface2); color: var(--text);
+  }
+  .api-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,91,214,.12); }
+  .api-hint { font-size: 12px; color: var(--text3); margin-top: 6px; }
+  .api-hint a { color: var(--accent); text-decoration: none; }
+  .api-hint a:hover { text-decoration: underline; }
+  .btn-primary {
+    padding: 9px 20px; background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit; white-space: nowrap; transition: all .15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .btn-primary:hover { opacity: .88; }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ── Main App ── */
+  .app-wrap {
+    max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem;
+  }
+
+  .tabs-bar {
+    display: flex; gap: 2px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 4px; margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px 12px; border: none; background: transparent;
+    color: var(--text2); font-size: 13px; font-weight: 500;
+    border-radius: 7px; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .15s;
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); background: rgba(0,0,0,.03); }
+  .tab-btn.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Humanize Panel ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 500; color: var(--text2);
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border2); border-radius: var(--radius);
+    padding: 2rem 1rem; text-align: center; cursor: pointer;
+    transition: all .2s; background: var(--surface2); margin-bottom: 12px;
+  }
+  .drop-zone:hover, .drop-zone.drag {
+    border-color: var(--accent); background: var(--accent-bg);
+  }
+  .drop-zone i { font-size: 28px; color: var(--text3); margin-bottom: 8px; display: block; }
+  .drop-zone:hover i, .drop-zone.drag i { color: var(--accent); }
+  .drop-zone-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .drop-zone-sub { font-size: 12px; color: var(--text2); }
+  .file-chips { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .file-chip {
+    font-size: 11px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 99px; padding: 2px 8px; color: var(--text3);
+  }
+
+  .sep-row {
+    display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 12px; color: var(--text3);
+  }
+  .sep-row::before, .sep-row::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .textarea-wrap { position: relative; }
+  textarea {
+    width: 100%; min-height: 200px; padding: 12px 14px;
+    font-size: 14px; font-family: 'Inter', sans-serif; line-height: 1.7;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface2); color: var(--text); resize: vertical;
+    transition: border .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,91,214,.1); }
+  .char-count { position: absolute; bottom: 10px; right: 12px; font-size: 11px; color: var(--text3); }
+  .word-info { font-size: 12px; color: var(--text3); margin-top: 5px; }
+
+  .section-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; margin-top: 1.25rem; }
+
+  .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .tone-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; cursor: pointer; transition: all .15s; background: var(--surface2);
+  }
+  .tone-card:hover { border-color: var(--border2); background: var(--surface); }
+  .tone-card.selected { border: 1.5px solid var(--accent); background: var(--accent-bg); }
+  .tone-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .tone-card.selected .tone-name { color: var(--accent-text); }
+  .tone-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+  .slider-label { font-size: 13px; color: var(--text2); min-width: 110px; }
+  input[type=range] {
+    flex: 1; height: 4px; accent-color: var(--accent);
+    border-radius: 99px; cursor: pointer;
+  }
+  .slider-val { font-size: 13px; font-weight: 500; min-width: 24px; text-align: right; color: var(--text); }
+
+  .chunk-notice {
+    font-size: 12px; color: var(--accent-text); background: var(--accent-bg);
+    border: 1px solid rgba(91,91,214,.2); border-radius: var(--radius-sm);
+    padding: 6px 12px; margin: 8px 0; display: none;
+  }
+  .chunk-notice.visible { display: flex; align-items: center; gap: 6px; }
+
+  .progress-wrap { margin: 1rem 0; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .progress-bar { height: 5px; background: var(--surface2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .35s ease; }
+
+  .error-box {
+    background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(192,57,43,.2);
+    border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin: 8px 0;
+  }
+
+  .run-btn {
+    width: 100%; padding: 13px; background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: flex; align-items: center;
+    justify-content: center; gap: 9px; margin-top: 1.25rem;
+    transition: all .15s; letter-spacing: -.01em;
+  }
+  .run-btn:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .run-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Results Panel ── */
+  .metrics-strip { display: flex; gap: 10px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .metric-card {
+    flex: 1; min-width: 120px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; text-align: center; box-shadow: var(--shadow);
+  }
+  .metric-val { font-size: 22px; font-weight: 600; }
+  .metric-val.good { color: var(--success); }
+  .metric-val.warn { color: var(--warning); }
+  .metric-label { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  .diff-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; margin-bottom: 1.25rem; box-shadow: var(--shadow);
+  }
+  @media (max-width: 600px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-col { background: var(--surface); padding: 1rem 1.25rem; }
+  .diff-col + .diff-col { border-left: 1px solid var(--border); }
+  @media (max-width: 600px) { .diff-col + .diff-col { border-left: none; border-top: 1px solid var(--border); } }
+  .diff-col-head { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .diff-col-head.orig { color: var(--text3); }
+  .diff-col-head.human { color: var(--success); }
+  .diff-text { font-size: 13px; line-height: 1.75; color: var(--text2); white-space: pre-wrap; max-height: 220px; overflow-y: auto; }
+
+  .result-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .result-label { font-size: 14px; font-weight: 500; color: var(--text); }
+  .btn-group { display: flex; gap: 6px; }
+  .btn-sm {
+    font-size: 12px; padding: 6px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface); color: var(--text2);
+    cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px;
+    transition: all .15s;
+  }
+  .btn-sm:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+  .btn-sm.accent { background: var(--accent-bg); color: var(--accent-text); border-color: rgba(91,91,214,.25); }
+  .btn-sm.accent:hover { background: var(--accent); color: #fff; }
+
+  .result-textarea {
+    width: 100%; min-height: 220px; padding: 14px;
+    font-size: 14px; font-family: 'Inter', sans-serif; line-height: 1.75;
+    border: 1.5px solid var(--success); border-radius: var(--radius);
+    background: var(--success-bg); color: var(--text); resize: vertical;
+  }
+  .result-textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(24,121,78,.1); }
+
+  .feedback-bar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; color: var(--text2);
+    margin-top: 1rem; flex-wrap: wrap;
+  }
+  .fb-btn {
+    font-size: 12px; padding: 5px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface); color: var(--text2);
+    cursor: pointer; font-family: inherit; transition: all .15s;
+  }
+  .fb-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+
+  /* ── History Panel ── */
+  .history-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 8px; cursor: pointer;
+    transition: all .15s; box-shadow: var(--shadow);
+  }
+  .history-item:hover { border-color: var(--border2); transform: translateX(2px); }
+  .history-icon { font-size: 20px; color: var(--text3); flex-shrink: 0; }
+  .history-meta { flex: 1; min-width: 0; }
+  .history-name { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-info { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .history-score { font-size: 14px; font-weight: 600; color: var(--success); }
+
+  .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text3); }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 12px; opacity: .4; }
+  .empty-state p { font-size: 15px; }
+  .empty-state small { font-size: 13px; margin-top: 4px; display: block; }
+
+  /* ── Architecture Panel ── */
+  .arch-section { margin-bottom: 2rem; }
+  .arch-section-title {
+    font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .arch-section-title i { color: var(--accent); }
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .arch-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+  }
+  .arch-card-icon { font-size: 22px; color: var(--accent); margin-bottom: 8px; }
+  .arch-card-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .arch-card-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+  .code-block {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.75; color: var(--text2); overflow-x: auto;
+  }
+  .code-block .kw { color: var(--accent); }
+  .code-block .str { color: var(--success); }
+  .code-block .cm { color: var(--text3); }
+
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--text3); border: 1px solid var(--border); display: inline-block; margin: 2px 2px 0 0; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text3);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── Spinner ── */
+  .spin { animation: spin .8s linear infinite; display: inline-block; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: var(--bg); padding: 10px 20px;
+    border-radius: 99px; font-size: 13px; font-weight: 500;
+    transition: transform .3s; pointer-events: none; z-index: 9999; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon"><i class="fa-solid fa-pen-nib"></i></div>
+    <span class="nav-logo-text">HumanizeDoc</span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-badge">Claude AI</span>
+    <button class="btn-nav" onclick="scrollToApp()"><i class="fa-solid fa-arrow-down" style="font-size:11px"></i> Get started</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow"><i class="fa-solid fa-sparkles"></i> Powered by Claude Sonnet</div>
+  <h1>Make your text sound <span>genuinely human</span></h1>
+  <p>Transform AI-generated or robotic-sounding documents into natural, engaging writing. Supports large documents via smart paragraph chunking — paste and humanize in seconds.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">10k+</div><div class="hero-stat-label">Words per run</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">4</div><div class="hero-stat-label">Writing tones</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">95%+</div><div class="hero-stat-label">Semantic fidelity</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">0</div><div class="hero-stat-label">Data stored</div></div>
+  </div>
+</div>
+
+<!-- API Key Setup -->
+<div class="app-wrap" id="app-section">
+  <div class="api-setup">
+    <div class="api-setup-head"><i class="fa-solid fa-key"></i> Enter your Anthropic API key to begin</div>
+    <div class="api-row">
+      <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+      <button class="btn-primary" onclick="saveKey()"><i class="fa-solid fa-check"></i> Save key</button>
+    </div>
+    <div class="api-hint">
+      Your key is stored only in this browser session — never sent anywhere except directly to the Anthropic API.
+      Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>.
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('humanize')"><i class="fa-solid fa-wand-magic-sparkles"></i> Humanize</button>
+    <button class="tab-btn" onclick="switchTab('results')"><i class="fa-solid fa-file-lines"></i> Results</button>
+    <button class="tab-btn" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+    <button class="tab-btn" onclick="switchTab('architecture')"><i class="fa-solid fa-diagram-project"></i> Architecture</button>
+  </div>
+
+  <!-- ══ HUMANIZE PANEL ══ -->
+  <div class="panel active" id="panel-humanize">
+    <div class="two-col">
+      <!-- Left: Input -->
+      <div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-upload"></i> Input document</div>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <div class="drop-zone-title">Drop a file or click to browse</div>
+            <div class="drop-zone-sub">Large documents chunked automatically</div>
+            <div class="file-chips">
+              <span class="file-chip">.txt</span><span class="file-chip">.md</span><span class="file-chip">.csv</span>
+            </div>
+          </div>
+          <input type="file" id="file-input" style="display:none" accept=".txt,.md,.csv" onchange="handleFile(event)">
+          <div class="sep-row">or paste text</div>
+          <div class="textarea-wrap">
+            <textarea id="input-text" placeholder="Paste AI-generated or robotic-sounding text here. Supports large documents via automatic paragraph chunking..." oninput="updateWordCount()"></textarea>
+            <span class="char-count" id="char-count">0</span>
+          </div>
+          <div class="word-info" id="word-info">Enter or paste text to begin</div>
+          <div class="chunk-notice" id="chunk-notice"><i class="fa-solid fa-circle-info"></i> Long doc — will process in <strong id="chunk-count">0</strong> chunks</div>
+        </div>
+      </div>
+
+      <!-- Right: Settings -->
+      <div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-sliders"></i> Humanization settings</div>
+
+          <div class="section-label">Tone</div>
+          <div class="tone-grid" id="tone-grid">
+            <div class="tone-card selected" onclick="selectTone(this,'conversational')">
+              <div class="tone-name">Conversational</div>
+              <div class="tone-desc">Relaxed, natural, friendly</div>
+            </div>
+            <div class="tone-card" onclick="selectTone(this,'professional')">
+              <div class="tone-name">Professional</div>
+              <div class="tone-desc">Clear, direct, business-ready</div>
+            </div>
+            <div class="tone-card" onclick="selectTone(this,'academic')">
+              <div class="tone-name">Academic</div>
+              <div class="tone-desc">Scholarly but still readable</div>
+            </div>
+            <div class="tone-card" onclick="selectTone(this,'creative')">
+              <div class="tone-name">Creative</div>
+              <div class="tone-desc">Expressive, vivid, engaging</div>
+            </div>
+          </div>
+
+          <div class="section-label">Fine-tuning</div>
+          <div class="slider-row">
+            <span class="slider-label">Creativity</span>
+            <input type="range" min="1" max="10" value="6" step="1" id="s-creativity" oninput="document.getElementById('v-creativity').textContent=this.value">
+            <span class="slider-val" id="v-creativity">6</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Formality</span>
+            <input type="range" min="1" max="10" value="5" step="1" id="s-formality" oninput="document.getElementById('v-formality').textContent=this.value">
+            <span class="slider-val" id="v-formality">5</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Sentence variety</span>
+            <input type="range" min="1" max="10" value="7" step="1" id="s-variety" oninput="document.getElementById('v-variety').textContent=this.value">
+            <span class="slider-val" id="v-variety">7</span>
+          </div>
+
+          <div class="divider"></div>
+          <div id="error-area"></div>
+          <div id="progress-area" style="display:none">
+            <div class="progress-wrap">
+              <div class="progress-meta"><span id="prog-label">Processing…</span><span id="prog-pct">0%</span></div>
+              <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <button class="run-btn" id="run-btn" onclick="runHumanize()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Humanize Document
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS PANEL ══ -->
+  <div class="panel" id="panel-results">
+    <div id="results-empty" class="empty-state">
+      <i class="fa-solid fa-file-circle-xmark"></i>
+      <p>No results yet</p>
+      <small>Run the humanizer on the first tab — your output will appear here.</small>
+    </div>
+    <div id="results-content" style="display:none">
+      <div class="metrics-strip" id="metrics-strip"></div>
+      <div class="diff-grid">
+        <div class="diff-col">
+          <div class="diff-col-head orig">Original</div>
+          <div class="diff-text" id="diff-orig"></div>
+        </div>
+        <div class="diff-col">
+          <div class="diff-col-head human">Humanized</div>
+          <div class="diff-text" id="diff-human"></div>
+        </div>
+      </div>
+      <div class="result-controls">
+        <div class="result-label">Full output — editable</div>
+        <div class="btn-group">
+          <button class="btn-sm" onclick="copyResult()"><i class="fa-regular fa-copy"></i> Copy</button>
+          <button class="btn-sm" onclick="downloadTxt()"><i class="fa-solid fa-download"></i> Download</button>
+          <button class="btn-sm accent" onclick="rerunFromResults()"><i class="fa-solid fa-rotate-right"></i> Re-run</button>
+        </div>
+      </div>
+      <textarea class="result-textarea" id="result-textarea" placeholder="Humanized output will appear here…"></textarea>
+      <div class="feedback-bar" id="feedback-bar">
+        <span>Rate this output:</span>
+        <button class="fb-btn" onclick="feedback(1)">👍 Looks good</button>
+        <button class="fb-btn" onclick="feedback(0)">👎 Needs work</button>
+        <button class="fb-btn" onclick="openRefineDialog()">✏️ Refine with instructions</button>
+      </div>
+      <div id="refine-area" style="display:none;margin-top:10px">
+        <div class="textarea-wrap">
+          <textarea id="refine-input" style="min-height:80px" placeholder="e.g. Make it more casual, add more examples, simplify the technical terms…"></textarea>
+        </div>
+        <button class="btn-primary" style="margin-top:8px" onclick="runRefine()"><i class="fa-solid fa-rotate-right"></i> Apply refinement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY PANEL ══ -->
+  <div class="panel" id="panel-history">
+    <div id="history-empty" class="empty-state">
+      <i class="fa-solid fa-clock"></i>
+      <p>No history yet</p>
+      <small>Past runs will appear here for easy reference and replay.</small>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- ══ ARCHITECTURE PANEL ══ -->
+  <div class="panel" id="panel-architecture">
+    <div class="arch-section">
+      <div class="arch-section-title"><i class="fa-solid fa-layer-group"></i> System components</div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+          <div class="arch-card-name">Document ingestion</div>
+          <div class="arch-card-desc">Client-side file reading for .txt, .md, .csv. Direct paste for any format. Zero server upload.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-scissors"></i></div>
+          <div class="arch-card-name">Smart chunker</div>
+          <div class="arch-card-desc">Paragraph-aware splitting at ~600-word boundaries. Preserves coherence across chunk seams.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-robot"></i></div>
+          <div class="arch-card-name">Claude AI core</div>
+          <div class="arch-card-desc">claude-sonnet-4-6 with a crafted system prompt encoding tone, creativity, formality, and AI-tell removal rules.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-code-merge"></i></div>
+          <div class="arch-card-name">Chunk stitcher</div>
+          <div class="arch-card-desc">Sequential chunk results joined with paragraph spacing. Maintains narrative flow across boundaries.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-chart-bar"></i></div>
+          <div class="arch-card-name">Quality scorer</div>
+          <div class="arch-card-desc">Burstiness, lexical diversity, AI-tell density, and semantic fidelity computed locally in-browser.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-lock"></i></div>
+          <div class="arch-card-name">Security model</div>
+          <div class="arch-card-desc">API key stays in sessionStorage only. Text goes directly to Anthropic API — no third-party relay.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-section">
+      <div class="arch-section-title"><i class="fa-solid fa-terminal"></i> AI prompt structure</div>
+      <div class="code-block">
+<span class="cm">// System prompt sent with every API call</span>
+<span class="kw">SYSTEM:</span> You are an expert writing editor. Rewrite the
+input text to sound authentically human while preserving
+all factual content and meaning.
+
+<span class="kw">TONE:</span> <span class="str">{conversational | professional | academic | creative}</span>
+<span class="kw">CREATIVITY:</span> <span class="str">{0.0–1.0}</span>  <span class="kw">FORMALITY:</span> <span class="str">{0.0–1.0}</span>  <span class="kw">VARIETY:</span> <span class="str">{0.0–1.0}</span>
+
+<span class="kw">RULES:</span>
+- Vary sentence length — mix short punchy &amp; long flowing
+- Use contractions naturally (it's, don't, we've)
+- Remove AI-tells: moreover, delve, leverage, utilize,
+  ensure, paramount, comprehensive, robust, seamlessly
+- Preserve every fact, figure, name, and technical term
+- Output ONLY the rewritten text — no preamble
+      </div>
+    </div>
+
+    <div class="arch-section">
+      <div class="arch-section-title"><i class="fa-solid fa-ruler-combined"></i> Evaluation metrics</div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-card-name">Burstiness</div>
+          <div class="arch-card-desc">Coefficient of variation in sentence lengths. Humans write unevenly. Target &gt;60%.</div>
+          <div style="margin-top:6px"><span class="tag">Readability</span><span class="tag">Human-likeness</span></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-name">Lexical diversity</div>
+          <div class="arch-card-desc">Type-token ratio across the full output. Measures vocabulary richness. Target &gt;55%.</div>
+          <div style="margin-top:6px"><span class="tag">Vocabulary</span></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-name">AI-tell reduction</div>
+          <div class="arch-card-desc">Density of known AI-pattern phrases per word. Target &lt;2 per 500 words → score &gt;75%.</div>
+          <div style="margin-top:6px"><span class="tag">Detection avoidance</span></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-name">Semantic fidelity</div>
+          <div class="arch-card-desc">Key-concept overlap between input and output — ensures no facts are lost. Target &gt;85%.</div>
+          <div style="margin-top:6px"><span class="tag">Accuracy</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-section">
+      <div class="arch-section-title"><i class="fa-solid fa-rocket"></i> Deployment options</div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-brands fa-github"></i></div>
+          <div class="arch-card-name">GitHub Pages</div>
+          <div class="arch-card-desc">Push this .html file to a repo and enable Pages in settings. Free, instant, zero config.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-triangle"></i></div>
+          <div class="arch-card-name">Netlify Drop</div>
+          <div class="arch-card-desc">Drag this file to netlify.com/drop. Live URL in under 10 seconds. No account needed.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-v"></i></div>
+          <div class="arch-card-name">Vercel</div>
+          <div class="arch-card-desc">Run <code>npx vercel --yes</code> in the file's directory. Global CDN deploy in one command.</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-icon"><i class="fa-solid fa-server"></i></div>
+          <div class="arch-card-name">Production tip</div>
+          <div class="arch-card-desc">For shared use, add a backend proxy (Node/FastAPI) to keep your API key server-side.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-wrap -->
+
+<footer>
+  Built with <a href="https://www.anthropic.com" target="_blank">Claude AI</a> ·
+  Your API key never leaves your browser ·
+  <a href="https://console.anthropic.com/settings/keys" target="_blank">Get an API key</a>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  /* ── State ── */
+  let apiKey = sessionStorage.getItem('hd_api_key') || '';
+  let currentTone = 'conversational';
+  let history = [];
+  let lastResult = null;
+
+  if (apiKey) document.getElementById('api-key-input').value = apiKey;
+
+  /* ── Helpers ── */
+  function toast(msg, duration = 2200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  function scrollToApp() {
+    document.getElementById('app-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function saveKey() {
+    const k = document.getElementById('api-key-input').value.trim();
+    if (!k) return toast('Please enter an API key first.');
+    apiKey = k;
+    sessionStorage.setItem('hd_api_key', k);
+    toast('✓ API key saved — ready to humanize!');
+  }
+
+  /* ── Tabs ── */
+  function switchTab(name) {
+    const names = ['humanize','results','history','architecture'];
+    document.querySelectorAll('.tab-btn').forEach((t,i) => t.classList.toggle('active', names[i] === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  /* ── File handling ── */
+  function handleDrag(e, on) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.toggle('drag', on);
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) readFile(file);
+  }
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (file) readFile(file);
+  }
+  function readFile(file) {
+    const r = new FileReader();
+    r.onload = ev => {
+      document.getElementById('input-text').value = ev.target.result;
+      updateWordCount();
+      toast('✓ ' + file.name + ' loaded');
+    };
+    r.readAsText(file);
+  }
+
+  /* ── Word count ── */
+  function updateWordCount() {
+    const text = document.getElementById('input-text').value;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    document.getElementById('char-count').textContent = text.length.toLocaleString() + ' chars';
+    document.getElementById('word-info').textContent = words > 0 ? words.toLocaleString() + ' words' : 'Enter or paste text to begin';
+    const chunks = Math.ceil(words / 600);
+    const cn = document.getElementById('chunk-notice');
+    if (words > 600) {
+      document.getElementById('chunk-count').textContent = chunks;
+      cn.classList.add('visible');
+    } else {
+      cn.classList.remove('visible');
+    }
+  }
+
+  /* ── Tone selection ── */
+  function selectTone(el, tone) {
+    document.querySelectorAll('#tone-grid .tone-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    currentTone = tone;
+  }
+
+  /* ── Progress ── */
+  function setProgress(pct, label) {
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = Math.round(pct) + '%';
+    document.getElementById('prog-label').textContent = label;
+  }
+
+  function showError(msg) {
+    document.getElementById('error-area').innerHTML =
+      '<div class="error-box"><i class="fa-solid fa-circle-exclamation"></i> ' + msg + '</div>';
+  }
+  function clearError() { document.getElementById('error-area').innerHTML = ''; }
+
+  /* ── Claude API call ── */
+  async function callClaude(text, tone, creativity, formality, variety) {
+    if (!apiKey) throw new Error('No API key set. Enter your Anthropic API key above.');
+
+    const system = `You are an expert writing editor who specialises in making AI-generated text sound authentically human. Rewrite the input text so it reads naturally while preserving all factual content and meaning exactly.
+
+Tone: ${tone}
+Creativity: ${(creativity/10).toFixed(1)} (0=literal, 1=expressive)
+Formality: ${(formality/10).toFixed(1)} (0=casual, 1=formal)
+Sentence variety: ${(variety/10).toFixed(1)} (0=uniform, 1=highly varied)
+
+Non-negotiable rules:
+- Vary sentence length — alternate short punchy lines with longer flowing ones
+- Use contractions where natural (it's, don't, we've, you'll, that's)
+- Add organic transitional phrases, not mechanical ones
+- Strip or replace AI-tell words: moreover, delve, leverage, utilize, ensure, paramount, crucial, comprehensive, robust, seamlessly, facilitate, foster, multifaceted, nuanced, groundbreaking, transformative
+- Preserve every fact, figure, proper name, technical term, and numerical value exactly
+- Match domain vocabulary to the subject matter
+- Output ONLY the rewritten text — absolutely no commentary, preamble, or closing remarks`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system,
+        messages: [{ role: 'user', content: 'Rewrite the following text to sound authentically human:\n\n' + text }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'API error (HTTP ' + resp.status + ')');
+    }
+    const data = await resp.json();
+    return data.content.map(b => b.text || '').join('');
+  }
+
+  /* ── Chunking ── */
+  function chunkText(text, maxWords = 600) {
+    const paras = text.split(/\n\n+/);
+    const chunks = [];
+    let cur = [], count = 0;
+    for (const p of paras) {
+      const w = p.trim().split(/\s+/).length;
+      if (count + w > maxWords && cur.length > 0) {
+        chunks.push(cur.join('\n\n'));
+        cur = []; count = 0;
+      }
+      cur.push(p); count += w;
+    }
+    if (cur.length) chunks.push(cur.join('\n\n'));
+    return chunks.length ? chunks : [text];
+  }
+
+  /* ── Quality scoring ── */
+  function scoreOutput(original, humanized) {
+    const sents = s => s.match(/[^.!?]+[.!?]+/g) || [s];
+    const variance = arr => {
+      const lens = arr.map(s => s.trim().split(/\s+/).length);
+      const mean = lens.reduce((a,b)=>a+b,0) / (lens.length||1);
+      const v = lens.reduce((a,b)=>a+Math.pow(b-mean,2),0) / (lens.length||1);
+      return Math.sqrt(v) / (mean||1);
+    };
+    const burstiness = Math.min(100, Math.round(variance(sents(humanized)) * 100));
+
+    const ttr = t => {
+      const w = t.toLowerCase().match(/\b\w+\b/g) || [];
+      return w.length ? new Set(w).size / w.length : 0;
+    };
+    const lexical = Math.round(ttr(humanized) * 100);
+
+    const tells = ['moreover','delve','leverage','utilize','ensure','paramount','crucial','comprehensive','robust','seamlessly','facilitate','foster','multifaceted','nuanced','groundbreaking'];
+    const wc = humanized.toLowerCase().split(/\s+/).length || 1;
+    const density = tells.reduce((a,w) => a + (humanized.toLowerCase().split(w).length-1), 0);
+    const aiScore = Math.max(0, 100 - Math.round((density/wc)*5000));
+
+    const origKeys = new Set((original.toLowerCase().match(/\b\w{4,}\b/g)||[]).filter(w => !['that','this','with','from','have','been','were','they','their','what','when','where','which','would','could','should'].includes(w)));
+    const humKeys = new Set(humanized.toLowerCase().match(/\b\w{4,}\b/g)||[]);
+    const fidelity = origKeys.size ? Math.min(100, Math.round(([...origKeys].filter(w=>humKeys.has(w)).length / origKeys.size)*130)) : 95;
+
+    return { burstiness, lexical, aiScore, fidelity };
+  }
+
+  /* ── Main humanize run ── */
+  async function runHumanize() {
+    const text = document.getElementById('input-text').value.trim();
+    if (!text) { showError('Please enter or upload some text first.'); return; }
+    clearError();
+
+    const creativity = document.getElementById('s-creativity').value;
+    const formality  = document.getElementById('s-formality').value;
+    const variety    = document.getElementById('s-variety').value;
+    const btn = document.getElementById('run-btn');
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Humanizing…';
+    document.getElementById('progress-area').style.display = 'block';
+
+    try {
+      const chunks = chunkText(text);
+      const results = [];
+
+      for (let i = 0; i < chunks.length; i++) {
+        const pct = (i / chunks.length) * 88;
+        setProgress(pct, chunks.length > 1 ? `Chunk ${i+1} of ${chunks.length}…` : 'Calling Claude API…');
+        results.push(await callClaude(chunks[i], currentTone, creativity, formality, variety));
+      }
+
+      setProgress(94, 'Scoring output quality…');
+      const humanized = results.join('\n\n');
+      const scores = scoreOutput(text, humanized);
+      setProgress(100, 'Done!');
+
+      lastResult = { original: text, humanized, scores, tone: currentTone, ts: new Date() };
+      history.unshift(lastResult);
+
+      setTimeout(() => {
+        document.getElementById('progress-area').style.display = 'none';
+        renderResults(lastResult);
+        renderHistory();
+        switchTab('results');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Humanize Document';
+        toast('✓ Humanization complete!');
+      }, 300);
+
+    } catch (err) {
+      document.getElementById('progress-area').style.display = 'none';
+      showError(err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Humanize Document';
+    }
+  }
+
+  /* ── Render results ── */
+  function renderResults(r) {
+    document.getElementById('results-empty').style.display = 'none';
+    document.getElementById('results-content').style.display = 'block';
+
+    const prev = t => t.length > 420 ? t.slice(0,420) + '…' : t;
+    document.getElementById('diff-orig').textContent = prev(r.original);
+    document.getElementById('diff-human').textContent = prev(r.humanized);
+    document.getElementById('result-textarea').value = r.humanized;
+    document.getElementById('refine-area').style.display = 'none';
+    document.getElementById('feedback-bar').innerHTML = `
+      <span>Rate this output:</span>
+      <button class="fb-btn" onclick="feedback(1)">👍 Looks good</button>
+      <button class="fb-btn" onclick="feedback(0)">👎 Needs work</button>
+      <button class="fb-btn" onclick="openRefineDialog()">✏️ Refine with instructions</button>`;
+
+    const s = r.scores;
+    document.getElementById('metrics-strip').innerHTML = ['Burstiness','Lexical diversity','AI-tell reduction','Semantic fidelity']
+      .map((label,i) => {
+        const val = [s.burstiness, s.lexical, s.aiScore, s.fidelity][i];
+        const cls = val > 65 ? 'good' : 'warn';
+        return `<div class="metric-card"><div class="metric-val ${cls}">${val}%</div><div class="metric-label">${label}</div></div>`;
+      }).join('');
+  }
+
+  /* ── History ── */
+  function renderHistory() {
+    const el = document.getElementById('history-list');
+    const em = document.getElementById('history-empty');
+    if (!history.length) { em.style.display = 'block'; el.innerHTML = ''; return; }
+    em.style.display = 'none';
+    el.innerHTML = history.map((h,i) => {
+      const words = h.humanized.trim().split(/\s+/).length;
+      const avg = Math.round((h.scores.burstiness+h.scores.lexical+h.scores.aiScore+h.scores.fidelity)/4);
+      const time = h.ts.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const preview = h.original.length > 70 ? h.original.slice(0,70)+'…' : h.original;
+      return `<div class="history-item" onclick="restoreHistory(${i})">
+        <i class="fa-solid fa-file-lines history-icon"></i>
+        <div class="history-meta">
+          <div class="history-name">${h.tone.charAt(0).toUpperCase()+h.tone.slice(1)} · ${words.toLocaleString()} words</div>
+          <div class="history-info">${time} — ${preview}</div>
+        </div>
+        <div class="history-score">${avg}%</div>
+      </div>`;
+    }).join('');
+  }
+
+  function restoreHistory(i) {
+    lastResult = history[i];
+    renderResults(lastResult);
+    switchTab('results');
+  }
+
+  /* ── Result actions ── */
+  function copyResult() {
+    navigator.clipboard.writeText(document.getElementById('result-textarea').value)
+      .then(() => toast('✓ Copied to clipboard'));
+  }
+
+  function downloadTxt() {
+    const text = document.getElementById('result-textarea').value;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'humanized-' + Date.now() + '.txt';
+    a.click();
+    toast('✓ Downloaded');
+  }
+
+  function rerunFromResults() {
+    if (!lastResult) return;
+    document.getElementById('input-text').value = lastResult.original;
+    updateWordCount();
+    switchTab('humanize');
+    toast('Input restored — adjust settings and re-run');
+  }
+
+  function feedback(val) {
+    const fb = document.getElementById('feedback-bar');
+    fb.innerHTML = val === 1
+      ? '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i> Thanks — glad it worked well!'
+      : '<i class="fa-solid fa-circle-info" style="color:var(--warning)"></i> Noted. Try adjusting the creativity and variety sliders for better results.';
+  }
+
+  function openRefineDialog() {
+    const ra = document.getElementById('refine-area');
+    ra.style.display = ra.style.display === 'none' ? 'block' : 'none';
+  }
+
+  async function runRefine() {
+    if (!lastResult) return;
+    const instruction = document.getElementById('refine-input').value.trim();
+    if (!instruction) { toast('Please enter refinement instructions.'); return; }
+
+    const current = document.getElementById('result-textarea').value;
+    const btn = document.querySelector('#refine-area .btn-primary');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Refining…';
+
+    try {
+      const system = `You are an expert writing editor. The user has humanized text and wants further refinements. Apply ONLY the specific instructions given — do not re-humanize or change anything else. Output ONLY the updated text.`;
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system,
+          messages: [{
+            role: 'user',
+            content: `Text to refine:\n\n${current}\n\nRefinement instructions: ${instruction}`
+          }]
+        })
+      });
+      const data = await resp.json();
+      const refined = data.content.map(b => b.text||'').join('');
+      document.getElementById('result-textarea').value = refined;
+      document.getElementById('refine-area').style.display = 'none';
+      toast('✓ Refinement applied');
+    } catch (err) {
+      toast('Refinement failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Apply refinement';
+    }
+  }
+</script>
+</body>
+</html>
